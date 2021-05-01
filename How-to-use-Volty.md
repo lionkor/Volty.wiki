@@ -5,7 +5,7 @@ There are examples in the `examples` folder of the repository.
 Volty consists of classes which each have their resposibilities. Here's a quick run-down of the important ones:
 
 * **`Application`** is the main object the engine uses. Anything using Volty needs one of these. Creating an Application will initialize the Window, the World and the Resource Manager.
-* **`Window`** handles the visual representation of anything going on in the engine. Anything displayed on the screen will pass through this at some point. It also handles input and owns Gui components.
+* **`GameWindow`** handles the visual representation of anything going on in the engine. Anything displayed on the screen will pass through this at some point. It also handles input and owns Gui components.
 * **`World`** handles the logical side of the engine. It runs the entity-component-system (ECS), owns the scene graph, and handles physics. It's also the one calling Entity-Lua scripts.
 * **`ResourceManager`**, as the name suggests, handles sprites, sound files, fonts, scripts, and all other resources. It loads these on-demand.
 * **`Entity`** is any object in the game. In other game engines this is often called an `Actor` or a `GameObject`. An Entity itself is not supposed to be inherited, instead *composition* is used to add functionality; an Entity has `Component`s which dictate what the Entity can do, what it looks like, etc. Further, an Entity can have children, which are also Entities. Children of an Entity treat their position as relative to the parent. This means that moving an Entity by 2 units to the right also moves its children by 2 units to the right. 
@@ -61,6 +61,9 @@ And your GameMain.cpp could look something like this (to get a window up):
 int main() {
     // Create an application, window size 800x600
     Application app("Example Project", { 800, 600 });
+
+    // further code goes right here, between creating and running the Application
+
     // should always be the last statement in main, will block until the game closes
     return app.run();
 }
@@ -76,3 +79,23 @@ make -j
 Now you wait for it to finish building. Depending on your system's default C++ compiler, you might have to specify a newer one by adding `-DCMAKE_CXX_COMPILER=my_compiler` to the end of the first command. For example, on Ubuntu, g++-10 is usually needed to be able to compile C++20 code, so you'd add `-DCMAKE_CXX_COMPILER=g++-10` to the `cmake .` command.
 
 Once it finished building, you will have a `Volty.dll` or `libVolty.so` and a `Game.exe` or `Game` executable. Run it by opening a terminal or cmd window and running it as `./Game` or `Game.exe` respectively. Make sure you're in the ExampleProject directory so that the game can find `Data/res.list`.
+
+# Adding a "hello world" Text
+
+We assume that your project works as described above. Adding text is not as simple as it is with a console project, but a lot of the steps repeat for adding different things like sprites to the game. Here are the steps for adding text onto the screen: 
+
+1. Find/download a font and put it in the `Data` folder. An example `mono.ttf` can be found in the Volty/Data folder.
+2. Add the name of the font's file to the `Data/res.list` file. Make sure to add an empty line at the end of the file.
+3. Add a GuiLayer by adding this code between the Application's definition and the `app.run()`:
+
+<!-- for some reason github doesnt do nice highlighting for c++ here if we use it -->
+```c#
+WeakPtr<GuiLayer> layer = app.window().add_gui_layer<GuiLayer>();
+```
+You can swap `WeakPtr<GuiLayer>` for `auto` if you feel like it's easier to read. 
+
+`app.window()` gives you access to the `GameWindow&`. Since it manages the gui, it makes sense that we ask it to make a new Gui Layer of type `GuiLayer`. You can subclass `GuiLayer` and use it here instead as well. The default GuiLayer constructor only takes the GameWindow as an argument, which it passes automagically, so we don't add any parameters in `()`. 
+
+A WeakPtr is a smart pointer that does not own the pointer. This means that it could be pointing to an expired object (one that does not exist anymore). You will see this all over the engine. It encourages that you don't hold on to objects yourself. Either way, you know it didn't expire since you just created it, so you can safely use it in the next piece of code. 
+4. 
+```
