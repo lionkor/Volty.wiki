@@ -60,7 +60,7 @@ And your GameMain.cpp could look something like this (to get a window up):
 
 int main() {
     // Create an application, window size 800x600
-    Application app("Example Project", { 800, 600 });
+    V::Application app("Example Project", { 800, 600 });
 
     // further code goes right here, between creating and running the Application
 
@@ -102,9 +102,9 @@ This may return an OwnPtr with `nullptr` inside, and for now we will just exit w
 
 <!-- for some reason github doesnt do nice highlighting for c++ here if we use it, so we use C# -->
 ```c#
-RefPtr<GuiLayer> layer = app.window().add_gui_layer<GuiLayer>();
+V::RefPtr<V::GuiLayer> layer = app.window().add_gui_layer<V::GuiLayer>();
 ```
-You can swap `RefPtr<GuiLayer>` for `auto` if you feel like it's easier to read. 
+You can swap `V::RefPtr<V::GuiLayer>` for `auto` here, it will make it easier to read. 
 
 `app.window()` gives you access to the `GameWindow&`. Since it manages the Gui, it makes sense that we ask it to make a new Gui Layer of type `GuiLayer`. You can subclass `GuiLayer` and use it here instead as well. The default `GuiLayer` constructor only takes a `GameWindow` as an argument, which is passed automagically (by `add_gui_layer`), so we don't add any parameters in `()`. 
 
@@ -112,9 +112,9 @@ It's recommended to convert the `RefPtr` to a `WeakPtr` to avoid holding on to e
 
 5. Add the text Widget:
 ```c#
-auto hello_world = layer->add_widget<Widget>(vecd { 10.0, 10.0 }, vecd { 200.0, 100.0 }, "Hello, World!", *font);
-hello_world->set_foreground_color(Color::Green());
-hello_world->set_background_color(Color::Transparent());
+auto hello_world = layer->add_widget<V::Widget>(V::vecd { 10.0, 10.0 }, V::vecd { 200.0, 100.0 }, "Hello, World!", *font);
+hello_world->set_foreground_color(V::Color::Green());
+hello_world->set_background_color(V::Color::Transparent());
 ```
 
 Here we use the GuiLayer `layer` that we created before. Now that we have a `RefPtr<GuiLayer>`, we can use it by adding a widget of type `Widget`. Again, you can subclass `Widget` and add that instead. The default `Widget` constructor takes a position, size, text and font, so we pass just that. Be aware that the position and size are in screen-space coordinates. The size does not have anything to do with the font-size, instead it's the size of the background rectangle. 
