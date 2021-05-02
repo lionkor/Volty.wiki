@@ -82,20 +82,45 @@ Once it finished building, you will have a `Volty.dll` or `libVolty.so` and a `G
 
 # Adding a "hello world" Text
 
-We assume that your project works as described above. Adding text is not as simple as it is with a console project, but a lot of the steps repeat for adding different things like sprites to the game. Here are the steps for adding text onto the screen: 
+What follows is a painfully detailed explanation. This makes sense as the process of adding text needs a lot of small steps that repeat for other things in the engine. We assume that your project works as described above. Adding text is not as simple as it is with a console project, but a lot of the steps repeat for adding different things like sprites to the game. Here are the steps for adding text onto the screen: 
 
 1. Find/download a font and put it in the `Data` folder. An example `mono.ttf` can be found in the Volty/Data folder.
 2. Add the name of the font's file to the `Data/res.list` file. Make sure to add an empty line at the end of the file.
-3. Add a GuiLayer by adding this code between the Application's definition and the `app.run()`:
+3. Load the font:
+```c#
+auto font = app.resource_manager().load_font("mono.ttf");
+if (!font) {
+    return 1;
+}
+```
+Here `auto` is an `OwnPtr` with the font - this means that you have to keep the `font` object around as long as you use the font, so usually until the Application closes. 
 
-<!-- for some reason github doesnt do nice highlighting for c++ here if we use it -->
+We access the Application's ResourceManager instance, and ask it to load the font for us. It has to be present in both `Data/` as a file, and in `Data/res.list` as a line that says `mono.ttf` (or whatever the filename is). Make sure `res.list` has an empty line at the end.
+This may return an OwnPtr with `nullptr` inside, and for now we will just exit with status 1 if this happens. This usually means that the font could not be loaded, check the console output of the game for more information. 
+
+4. Add a GuiLayer by adding this code between the Application's definition and the `app.run()`:
+
+<!-- for some reason github doesnt do nice highlighting for c++ here if we use it, so we use C# -->
 ```c#
 WeakPtr<GuiLayer> layer = app.window().add_gui_layer<GuiLayer>();
 ```
 You can swap `WeakPtr<GuiLayer>` for `auto` if you feel like it's easier to read. 
 
-`app.window()` gives you access to the `GameWindow&`. Since it manages the gui, it makes sense that we ask it to make a new Gui Layer of type `GuiLayer`. You can subclass `GuiLayer` and use it here instead as well. The default GuiLayer constructor only takes the GameWindow as an argument, which it passes automagically, so we don't add any parameters in `()`. 
+`app.window()` gives you access to the `GameWindow&`. Since it manages the Gui, it makes sense that we ask it to make a new Gui Layer of type `GuiLayer`. You can subclass `GuiLayer` and use it here instead as well. The default `GuiLayer` constructor only takes a `GameWindow` as an argument, which is passed automagically (by `add_gui_layer`), so we don't add any parameters in `()`. 
 
 A WeakPtr is a smart pointer that does not own the pointer. This means that it could be pointing to an expired object (one that does not exist anymore). You will see this all over the engine. It encourages that you don't hold on to objects yourself. Either way, you know it didn't expire since you just created it, so you can safely use it in the next piece of code. 
-4. 
+
+5. Add the text Widget:
+```c#
+auto hello_world = layer.lock()->add_widget<Widget>(vecd { 10.0, 10.0 }, vecd { 200.0, 100.0 }, "Hello, World!", *font);
+hello_world.lock()->set_foreground_color(Color::Green());
+hello_world.lock()->set_background_color(Color::Transparent());
 ```
+
+Here we use the GuiLayer `layer` that we created before. We `.lock()` it, which creates a `RefPtr` from it. You should never hold on to this for long, so for now we will just call it every time. Usually you should create a scope for it and only call `.lock()` once. 
+Now that we have a `RefPtr<GuiLayer>`, we can use it by adding a widget of type `Widget`. Again, you can subclass `Widget` and add that instead. The default `Widget` constructor takes a position, size, text and font, so we pass just that. Be aware that the position and size are in screen-space coordinates. The size does not have anything to do with the font-size, instead it's the size of the background rectangle. 
+
+Subsequently, we set the text's color to green and make the background of the widget transparent.
+
+
+Now, run the game.
