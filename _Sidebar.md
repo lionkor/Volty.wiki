@@ -1,0 +1,5 @@
+* [Home](./Home)
+* [How to use Volty](./How-to-use-Volty)
+    * [Basic Concepts](./How-to-use-Volty#basic-concepts)
+    * [Example Setup](./How-to-use-Volty#example-setup)
+    * [Adding some Text](./How-to-use-Volty#adding-some-text)
