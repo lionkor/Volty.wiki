@@ -80,7 +80,7 @@ Now you wait for it to finish building. Depending on your system's default C++ c
 
 Once it finished building, you will have a `Volty.dll` or `libVolty.so` and a `Game.exe` or `Game` executable. Run it by opening a terminal or cmd window and running it as `./Game` or `Game.exe` respectively. Make sure you're in the ExampleProject directory so that the game can find `Data/res.list`.
 
-# Adding a "hello world" Text
+# Adding some Text
 
 What follows is a painfully detailed explanation. This makes sense as the process of adding text needs a lot of small steps that repeat for other things in the engine. We assume that your project works as described above. Adding text is not as simple as it is with a console project, but a lot of the steps repeat for adding different things like sprites to the game. Here are the steps for adding text onto the screen: 
 
