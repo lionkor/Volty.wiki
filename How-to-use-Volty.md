@@ -122,4 +122,6 @@ Here we use the GuiLayer `layer` that we created before. Now that we have a `Ref
 Subsequently, we set the text's color to green and make the background of the widget transparent.
 
 
-Now, run the game.
+Now, run the game. You should see something like this:
+
+[![](https://github.com/lionkor/Volty/blob/master/examples/screenshot-example.png)](https://github.com/lionkor/Volty/blob/master/examples/screenshot-example.png)
