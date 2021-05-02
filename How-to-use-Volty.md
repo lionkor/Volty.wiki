@@ -112,7 +112,7 @@ It's recommended to convert the `RefPtr` to a `WeakPtr` to avoid holding on to e
 
 5. Add the text Widget:
 ```c#
-auto hello_world = layer.lock()->add_widget<Widget>(vecd { 10.0, 10.0 }, vecd { 200.0, 100.0 }, "Hello, World!", *font);
+auto hello_world = layer->add_widget<Widget>(vecd { 10.0, 10.0 }, vecd { 200.0, 100.0 }, "Hello, World!", *font);
 hello_world->set_foreground_color(Color::Green());
 hello_world->set_background_color(Color::Transparent());
 ```
