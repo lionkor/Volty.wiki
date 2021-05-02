@@ -102,23 +102,22 @@ This may return an OwnPtr with `nullptr` inside, and for now we will just exit w
 
 <!-- for some reason github doesnt do nice highlighting for c++ here if we use it, so we use C# -->
 ```c#
-WeakPtr<GuiLayer> layer = app.window().add_gui_layer<GuiLayer>();
+RefPtr<GuiLayer> layer = app.window().add_gui_layer<GuiLayer>();
 ```
-You can swap `WeakPtr<GuiLayer>` for `auto` if you feel like it's easier to read. 
+You can swap `RefPtr<GuiLayer>` for `auto` if you feel like it's easier to read. 
 
 `app.window()` gives you access to the `GameWindow&`. Since it manages the Gui, it makes sense that we ask it to make a new Gui Layer of type `GuiLayer`. You can subclass `GuiLayer` and use it here instead as well. The default `GuiLayer` constructor only takes a `GameWindow` as an argument, which is passed automagically (by `add_gui_layer`), so we don't add any parameters in `()`. 
 
-A WeakPtr is a smart pointer that does not own the pointer. This means that it could be pointing to an expired object (one that does not exist anymore). You will see this all over the engine. It encourages that you don't hold on to objects yourself. Either way, you know it didn't expire since you just created it, so you can safely use it in the next piece of code. 
+It's recommended to convert the `RefPtr` to a `WeakPtr` to avoid holding on to expired resources. 
 
 5. Add the text Widget:
 ```c#
 auto hello_world = layer.lock()->add_widget<Widget>(vecd { 10.0, 10.0 }, vecd { 200.0, 100.0 }, "Hello, World!", *font);
-hello_world.lock()->set_foreground_color(Color::Green());
-hello_world.lock()->set_background_color(Color::Transparent());
+hello_world->set_foreground_color(Color::Green());
+hello_world->set_background_color(Color::Transparent());
 ```
 
-Here we use the GuiLayer `layer` that we created before. We `.lock()` it, which creates a `RefPtr` from it. You should never hold on to this for long, so for now we will just call it every time. Usually you should create a scope for it and only call `.lock()` once. 
-Now that we have a `RefPtr<GuiLayer>`, we can use it by adding a widget of type `Widget`. Again, you can subclass `Widget` and add that instead. The default `Widget` constructor takes a position, size, text and font, so we pass just that. Be aware that the position and size are in screen-space coordinates. The size does not have anything to do with the font-size, instead it's the size of the background rectangle. 
+Here we use the GuiLayer `layer` that we created before. Now that we have a `RefPtr<GuiLayer>`, we can use it by adding a widget of type `Widget`. Again, you can subclass `Widget` and add that instead. The default `Widget` constructor takes a position, size, text and font, so we pass just that. Be aware that the position and size are in screen-space coordinates. The size does not have anything to do with the font-size, instead it's the size of the background rectangle. 
 
 Subsequently, we set the text's color to green and make the background of the widget transparent.
 
